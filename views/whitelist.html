@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Whitelist</title></head>
+<body>
+  <h2>Whitelist</h2>
+  <p><a href="/">Back</a></p>
+
+  <h3>Add Whitelist</h3>
+  <form method="post" action="/whitelist/add">
+    <input name="sender_id" placeholder="42000...@lid atau 628xx@s.whatsapp.net" required />
+    <input name="note" placeholder="catatan opsional (mis. owner)" />
+    <button type="submit">Add</button>
+  </form>
+
+  <h3>Remove</h3>
+  <form method="post" action="/whitelist/remove">
+    <input name="sender_id" placeholder="paste sender_id" required />
+    <button type="submit">Remove</button>
+  </form>
+
+  <h3>List</h3>
+  <pre id="wl"></pre>
+
+  <script>
+    document.getElementById("wl").textContent = JSON.stringify({{WL}}, null, 2);
+  </script>
+</body>
+</html>

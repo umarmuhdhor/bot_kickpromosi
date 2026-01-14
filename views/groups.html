@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Groups</title></head>
+<body>
+  <h2>Groups</h2>
+  <p><a href="/">Back</a></p>
+
+  <h3>Scan grup yang bot join (klik untuk ambil ID grup)</h3>
+  <button onclick="scan()">Scan Groups</button>
+  <pre id="scanResult">Belum scan...</pre>
+
+  <h3>Add Group Manual (opsional)</h3>
+  <form method="post" action="/groups/add">
+    <input name="jid" placeholder="1203...@g.us" required />
+    <input name="name" placeholder="Nama grup (opsional)" />
+    <button type="submit">Add</button>
+  </form>
+
+  <h3>Target Groups (DB)</h3>
+  <pre id="groups"></pre>
+
+  <h3>Toggle Active</h3>
+  <form method="post" action="/groups/toggle">
+    <input name="jid" placeholder="paste jid grup" required />
+    <button type="submit">Toggle</button>
+  </form>
+
+  <script>
+    document.getElementById("groups").textContent = JSON.stringify({{GROUPS}}, null, 2);
+
+    async function scan() {
+      const res = await fetch("/api/groups-scan");
+      const json = await res.json();
+      if (!json.ok) {
+        document.getElementById("scanResult").textContent = "Gagal: " + json.error;
+        return;
+      }
+
+      // tampilkan + bikin helper text untuk add target
+      const lines = json.groups.map(g =>
+        `- ${g.subject} | ${g.id} | members≈${g.participantsCount}`
+      ).join("\n");
+
+      document.getElementById("scanResult").textContent =
+        "Klik copy JID lalu paste ke form Add Group (atau kamu bisa add otomatis di upgrade berikutnya)\n\n" + lines;
+    }
+  </script>
+</body>
+</html>

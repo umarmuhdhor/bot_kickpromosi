@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Settings</title></head>
+<body>
+  <h2>Settings</h2>
+  <p><a href="/">Back</a></p>
+
+  <form method="post" action="/settings/save">
+    <label>observeOnly:</label>
+    <select name="observeOnly">
+      <option value="true" {{OBSERVE_TRUE}}>true</option>
+      <option value="false" {{OBSERVE_FALSE}}>false</option>
+    </select>
+    <br/><br/>
+
+    <label>maxStrikes:</label>
+    <input name="maxStrikes" value="{{MAXSTRIKES}}" />
+    <br/><br/>
+
+    <button type="submit">Save</button>
+  </form>
+</body>
+</html>
