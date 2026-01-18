@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS events (
 );
 `);
 
+try { db.exec(`ALTER TABLE groups ADD COLUMN last_seen_at TEXT`); } catch {}
+
+
 function getSetting(key, fallback = null) {
   const row = db.prepare("SELECT value FROM settings WHERE key=?").get(key);
   return row ? row.value : fallback;

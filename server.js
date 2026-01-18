@@ -55,6 +55,51 @@ function startServer(runtime) {
     }
   });
 
+  app.post("/groups/scan-save", requireAuth, async (req, res) => {
+    try {
+      if (!runtime.sock) return res.status(503).send("Bot belum connected.");
+
+      const groupsObj = await runtime.sock.groupFetchAllParticipating();
+      const groups = Object.values(groupsObj).map((g) => ({
+        jid: g.id,
+        name: g.subject || null,
+        participantsCount: (g.participants || []).length,
+      }));
+
+      const insert = db.prepare(`
+      INSERT INTO groups(jid, name, is_active, last_seen_at)
+      VALUES(?, ?, COALESCE((SELECT is_active FROM groups WHERE jid=?), 0), datetime('now'))
+      ON CONFLICT(jid) DO UPDATE SET
+        name=excluded.name,
+        last_seen_at=excluded.last_seen_at
+    `);
+
+      const tx = db.transaction((items) => {
+        for (const it of items) {
+          // default is_active untuk grup baru = 0 (nonaktif)
+          // untuk grup lama, pertahankan is_active sebelumnya
+          insert.run(it.jid, it.name, it.jid);
+        }
+      });
+
+      tx(groups);
+
+      return res.redirect("/groups");
+    } catch (e) {
+      return res.status(500).send("Scan gagal: " + (e?.message || String(e)));
+    }
+  });
+
+  app.post("/groups/toggle-one", requireAuth, (req, res) => {
+    const jid = (req.body.jid || "").trim();
+    const row = db.prepare("SELECT is_active FROM groups WHERE jid=?").get(jid);
+    if (row) {
+      const next = row.is_active ? 0 : 1;
+      db.prepare("UPDATE groups SET is_active=? WHERE jid=?").run(next, jid);
+    }
+    res.redirect("/groups");
+  });
+
   app.get("/", requireAuth, (req, res) => {
     const groups = db
       .prepare("SELECT * FROM groups ORDER BY is_active DESC, id DESC")
@@ -82,9 +127,8 @@ function startServer(runtime) {
 
   // groups page
   app.get("/groups", requireAuth, (req, res) => {
-    const groups = db
-      .prepare("SELECT * FROM groups ORDER BY is_active DESC, id DESC")
-      .all();
+    const groups = db.prepare("SELECT jid, name, is_active, last_seen_at FROM groups ORDER BY is_active DESC, name ASC").all();
+
     let html = fs.readFileSync(
       path.join(__dirname, "views/groups.html"),
       "utf-8"

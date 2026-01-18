@@ -1,23 +1,221 @@
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Settings</title></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings</title>
+
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.04);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --line: rgba(255,255,255,.12);
+      --accent: #7c3aed;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+
+      --radius: 16px;
+      --shadow: 0 12px 28px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ height:100%; }
+    body{
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(124,58,237,.35), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(34,197,94,.18), transparent 55%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    a{
+      color: inherit;
+      text-decoration: none;
+      opacity: .9;
+    }
+    a:hover{ opacity: 1; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{
+      outline: 3px solid rgba(124,58,237,.55);
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
+
+    .wrap{
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    header{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2{
+      margin: 0;
+      font-size: clamp(20px, 2.2vw, 28px);
+      letter-spacing: .2px;
+    }
+    .subtitle{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill{
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      background: var(--card2);
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.15);
+      font-size: 13px;
+      white-space: nowrap;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .pill:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.07);
+    }
+
+    .card{
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    h3{
+      margin: 0 0 12px;
+      font-size: 14px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.88);
+    }
+
+    form{
+      display: grid;
+      gap: 16px;
+    }
+
+    .field{
+      display: grid;
+      gap: 6px;
+    }
+    label{
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    input, select{
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+      transition: border-color .12s ease, background .12s ease;
+    }
+    input:focus, select:focus{
+      border-color: rgba(124,58,237,.55);
+      background: rgba(0,0,0,.32);
+    }
+
+    .hint{
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions{
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    button{
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(124,58,237,.45);
+      background: rgba(124,58,237,.14);
+      color: rgba(255,255,255,.95);
+      font-weight: 800;
+      letter-spacing: .3px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    button:hover{
+      transform: translateY(-1px);
+      background: rgba(124,58,237,.18);
+      border-color: rgba(124,58,237,.65);
+    }
+
+    footer{
+      margin-top: 14px;
+      color: rgba(255,255,255,.5);
+      font-size: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+
 <body>
-  <h2>Settings</h2>
-  <p><a href="/">Back</a></p>
+  <div class="wrap">
+    <header>
+      <div>
+        <h2>Settings</h2>
+        <p class="subtitle">Konfigurasi perilaku bot moderator.</p>
+      </div>
+      <a href="/" class="pill">← Back</a>
+    </header>
 
-  <form method="post" action="/settings/save">
-    <label>observeOnly:</label>
-    <select name="observeOnly">
-      <option value="true" {{OBSERVE_TRUE}}>true</option>
-      <option value="false" {{OBSERVE_FALSE}}>false</option>
-    </select>
-    <br/><br/>
+    <section class="card">
+      <h3>General</h3>
 
-    <label>maxStrikes:</label>
-    <input name="maxStrikes" value="{{MAXSTRIKES}}" />
-    <br/><br/>
+      <form method="post" action="/settings/save">
+        <div class="field">
+          <label for="observeOnly">observeOnly</label>
+          <select id="observeOnly" name="observeOnly">
+            <option value="true" {{OBSERVE_TRUE}}>true</option>
+            <option value="false" {{OBSERVE_FALSE}}>false</option>
+          </select>
+          <div class="hint">
+            true = bot hanya mengamati (tidak kick / delete).<br/>
+            false = bot aktif melakukan moderasi.
+          </div>
+        </div>
 
-    <button type="submit">Save</button>
-  </form>
+        <div class="field">
+          <label for="maxStrikes">maxStrikes</label>
+          <input id="maxStrikes" name="maxStrikes" value="{{MAXSTRIKES}}" />
+          <div class="hint">
+            Jumlah maksimal pelanggaran sebelum user ditindak.
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Save</button>
+        </div>
+      </form>
+    </section>
+
+    <footer>WA Moderator • Settings</footer>
+  </div>
 </body>
 </html>

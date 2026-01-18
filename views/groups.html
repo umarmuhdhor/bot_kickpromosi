@@ -5,44 +5,48 @@
   <h2>Groups</h2>
   <p><a href="/">Back</a></p>
 
-  <h3>Scan grup yang bot join (klik untuk ambil ID grup)</h3>
-  <button onclick="scan()">Scan Groups</button>
-  <pre id="scanResult">Belum scan...</pre>
-
-  <h3>Add Group Manual (opsional)</h3>
-  <form method="post" action="/groups/add">
-    <input name="jid" placeholder="1203...@g.us" required />
-    <input name="name" placeholder="Nama grup (opsional)" />
-    <button type="submit">Add</button>
+  <h3>1x Scan & Simpan Semua Grup (tidak perlu input satu-satu)</h3>
+  <form method="post" action="/groups/scan-save">
+    <button type="submit">Scan sekali & simpan ke DB</button>
   </form>
 
-  <h3>Target Groups (DB)</h3>
-  <pre id="groups"></pre>
+  <p>
+    Setelah scan, semua grup akan masuk DB dengan status <b>nonaktif</b>.
+    Kamu tinggal toggle yang ingin dimoderasi.
+  </p>
 
-  <h3>Toggle Active</h3>
-  <form method="post" action="/groups/toggle">
-    <input name="jid" placeholder="paste jid grup" required />
-    <button type="submit">Toggle</button>
-  </form>
+  <h3>Daftar Grup (toggle aktif/nonaktif)</h3>
+  <div id="list"></div>
 
   <script>
-    document.getElementById("groups").textContent = JSON.stringify({{GROUPS}}, null, 2);
+    const groups = {{GROUPS}}; // dari server
+    const container = document.getElementById("list");
 
-    async function scan() {
-      const res = await fetch("/api/groups-scan");
-      const json = await res.json();
-      if (!json.ok) {
-        document.getElementById("scanResult").textContent = "Gagal: " + json.error;
-        return;
-      }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+      }[c]));
+    }
 
-      // tampilkan + bikin helper text untuk add target
-      const lines = json.groups.map(g =>
-        `- ${g.subject} | ${g.id} | members≈${g.participantsCount}`
-      ).join("\n");
+    if (!groups.length) {
+      container.innerHTML = "<p>Belum ada data grup. Klik tombol <b>Scan</b> di atas.</p>";
+    } else {
+      const rows = groups.map(g => {
+        const active = g.is_active ? "✅ ACTIVE" : "⛔ INACTIVE";
+        return `
+          <div style="border:1px solid #ddd; padding:10px; margin:8px 0;">
+            <div><b>${esc(g.name || "(no name)")}</b></div>
+            <div style="font-family: monospace;">${esc(g.jid)}</div>
+            <div>Status: <b>${active}</b></div>
+            <form method="post" action="/groups/toggle-one" style="margin-top:8px;">
+              <input type="hidden" name="jid" value="${esc(g.jid)}" />
+              <button type="submit">${g.is_active ? "Disable" : "Enable"}</button>
+            </form>
+          </div>
+        `;
+      }).join("");
 
-      document.getElementById("scanResult").textContent =
-        "Klik copy JID lalu paste ke form Add Group (atau kamu bisa add otomatis di upgrade berikutnya)\n\n" + lines;
+      container.innerHTML = rows;
     }
   </script>
 </body>
